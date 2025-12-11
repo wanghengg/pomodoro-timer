@@ -1,0 +1,267 @@
+.app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+  transition: background 0.5s ease;
+  border-radius: 20px;
+  min-height: 80vh;
+}
+
+/* 专注工作模式：番茄红色系 */
+.app.mode-work {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  color: white;
+}
+
+/* 放松休息模式：清新绿/蓝色系 */
+.app.mode-break {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: white;
+}
+
+.mode-badge {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 20px;
+  padding: 6px 16px;
+  margin-bottom: 20px;
+  display: inline-block;
+  font-size: 1.1rem;
+}
+
+.timer-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+  margin: 30px 0;
+}
+
+.timer-display {
+  font-size: 5rem;
+  font-weight: 700;
+  text-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  font-variant-numeric: tabular-nums;
+  min-width: 300px;
+}
+
+.controls {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  margin-top: 40px;
+}
+
+.btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 32px;
+  font-size: 1.1rem;
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  font-weight: 600;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  transform: translate(-50%, -50%);
+  transition: width 0.6s, height 0.6s;
+}
+
+.btn:hover::before {
+  width: 300px;
+  height: 300px;
+}
+
+.btn:active {
+  transform: scale(0.95);
+}
+
+.btn-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  z-index: 1;
+}
+
+.btn-text {
+  z-index: 1;
+}
+
+/* 开始按钮 */
+.btn-start {
+  background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%);
+  color: white;
+}
+.btn-start:hover {
+  box-shadow: 0 6px 20px rgba(74, 222, 128, 0.4);
+  transform: translateY(-2px);
+}
+
+/* 暂停按钮 */
+.btn-pause {
+  background: linear-gradient(135deg, #fb923c 0%, #f97316 100%);
+  color: white;
+}
+.btn-pause:hover {
+  box-shadow: 0 6px 20px rgba(249, 115, 22, 0.4);
+  transform: translateY(-2px);
+}
+
+/* 重置按钮 */
+.btn-reset {
+  background: linear-gradient(135deg, #94a3b8 0%, #64748b 100%);
+  color: white;
+}
+.btn-reset:hover {
+  box-shadow: 0 6px 20px rgba(100, 116, 139, 0.4);
+  transform: translateY(-2px);
+}
+
+/* 调试按钮 */
+.btn-debug {
+  background: linear-gradient(135deg, #a78bfa 0%, #8b5cf6 100%);
+  color: white;
+}
+.btn-debug:hover {
+  box-shadow: 0 6px 20px rgba(139, 92, 246, 0.4);
+  transform: translateY(-2px);
+}
+
+/* 自定义图标 - 播放 */
+.icon-play {
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 10px 0 10px 16px;
+  border-color: transparent transparent transparent white;
+  margin-left: 3px;
+}
+
+/* 自定义图标 - 暂停 */
+.icon-pause::before,
+.icon-pause::after {
+  content: '';
+  position: absolute;
+  width: 5px;
+  height: 18px;
+  background: white;
+  border-radius: 2px;
+}
+.icon-pause::before {
+  left: 4px;
+}
+.icon-pause::after {
+  right: 4px;
+}
+
+/* 自定义图标 - 重置 */
+.icon-reset::before,
+.icon-reset::after {
+  content: '';
+  position: absolute;
+}
+.icon-reset::before {
+  width: 16px;
+  height: 16px;
+  border: 3px solid white;
+  border-radius: 50%;
+  border-top-color: transparent;
+  border-right-color: transparent;
+  transform: rotate(-45deg);
+}
+.icon-reset::after {
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0 5px 6px 5px;
+  border-color: transparent transparent white transparent;
+  top: -2px;
+  left: -2px;
+}
+
+/* 沙漏样式 */
+.hourglass {
+  position: relative;
+  width: 80px;
+  height: 120px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.hourglass-top,
+.hourglass-bottom {
+  position: relative;
+  width: 80px;
+  height: 50px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 3px solid rgba(255, 255, 255, 0.5);
+  overflow: hidden;
+}
+
+.hourglass-top {
+  border-radius: 8px 8px 0 0;
+  clip-path: polygon(10% 0%, 90% 0%, 70% 100%, 30% 100%);
+}
+
+.hourglass-bottom {
+  border-radius: 0 0 8px 8px;
+  clip-path: polygon(30% 0%, 70% 0%, 90% 100%, 10% 100%);
+}
+
+.hourglass-middle {
+  position: relative;
+  width: 20px;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.3);
+  margin: 0 auto;
+  border-radius: 4px;
+}
+
+.sand-top,
+.sand-bottom {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  transition: height 0.3s linear, background 0.5s ease;
+}
+
+.sand-top {
+  bottom: 0;
+}
+
+.sand-bottom {
+  bottom: 0;
+}
+
+/* 工作模式：金黄色沙子 */
+.mode-work .sand-top,
+.mode-work .sand-bottom {
+  background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+}
+
+/* 休息模式：青色沙子 */
+.mode-break .sand-top,
+.mode-break .sand-bottom {
+  background: linear-gradient(180deg, #60a5fa 0%, #3b82f6 100%);
+}
