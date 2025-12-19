@@ -7,11 +7,11 @@ class AudioManager {
     
     // 音频文件路径映射
     this.soundPaths = {
-      default: '/sounds/work-end.mp3',
-      gentle: '/sounds/gentle-bell.mp3',
-      urgent: '/sounds/urgent-alarm.mp3',
-      nature: '/sounds/nature-chime.mp3',
-      click: '/sounds/click.mp3'
+      default: '/sounds/work-end.wav',
+      gentle: '/sounds/gentle-bell.wav',
+      urgent: '/sounds/urgent-alarm.wav',
+      nature: '/sounds/nature-chime.wav',
+      click: '/sounds/click.wav'
     };
 
     // 默认音频参数
