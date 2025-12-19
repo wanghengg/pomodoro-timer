@@ -6,6 +6,7 @@ import './App.css';
 import { useTimerSettings } from './hooks/useTimerSettings';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import SettingsModal from './components/SettingsModal';
+import Toast from './components/Toast';
 import './components/SettingsModal.css';
 
 // 导入音频管理器
@@ -15,6 +16,9 @@ import audioManager from './utils/audioManager';
 function App() {
   // 🐛 检测调试模式：通过URL参数debug=1启用
   const isDebugMode = new URLSearchParams(window.location.search).get('debug') === '1';
+
+  // Toast 状态
+  const [toast, setToast] = useState(null); // { message, type }
 
   // 📋 使用设置Hook
   const {
@@ -51,25 +55,48 @@ function App() {
 
   // 📢 浏览器通知功能
   const showNotification = useCallback((title, body) => {
-    if ('Notification' in window) {
-      // 请求通知权限
-      if (Notification.permission === 'granted') {
-        new Notification(title, {
+    // 1. 总是显示页面内 Toast (保证可见性)
+    setToast({ message: `${title}: ${body}`, type: 'info' });
+
+    // 2. 尝试发送系统通知
+    // 检查浏览器是否支持通知
+    if (!('Notification' in window)) {
+      console.log('此浏览器不支持桌面通知');
+      return;
+    }
+
+    console.log(`尝试发送通知: ${title}, 权限状态: ${Notification.permission}`);
+
+    // 如果权限已授予，直接发送通知
+    if (Notification.permission === 'granted') {
+      try {
+        const notification = new Notification(title, {
           body: body,
-          icon: '/vite.svg',
-          badge: '/vite.svg'
+          requireInteraction: false // 简化参数以提高兼容性
         });
-      } else if (Notification.permission !== 'denied') {
-        Notification.requestPermission().then(permission => {
-          if (permission === 'granted') {
+        
+        notification.onclick = function() {
+          window.focus(); // 点击通知聚焦窗口
+          this.close();
+        };
+      } catch (e) {
+        console.error('发送通知失败:', e);
+      }
+    } 
+    // 如果权限未被拒绝，尝试请求权限（注意：通常需要在用户交互中请求）
+    else if (Notification.permission !== 'denied') {
+      Notification.requestPermission().then(permission => {
+        if (permission === 'granted') {
+          try {
             new Notification(title, {
               body: body,
-              icon: '/vite.svg',
-              badge: '/vite.svg'
+              requireInteraction: false
             });
+          } catch (e) {
+            console.error('发送通知失败:', e);
           }
-        });
-      }
+        }
+      });
     }
   }, []);
 
@@ -93,7 +120,7 @@ function App() {
               
               // 播放提示音和通知
               if (settings.soundEnabled) {
-                audioManager.playWorkEnd();
+                audioManager.playSound(settings.selectedSound || 'default');
               }
               if (settings.notificationEnabled) {
                 showNotification('工作时间结束', '该休息一下了！');
@@ -304,7 +331,15 @@ function App() {
         onResetToDefault={resetToDefault}
         presetOptions={presetOptions}
       />
-    </div >
+
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
+        />
+      )}
+    </div>
   );
 }
 

@@ -77,6 +77,28 @@ export default function SettingsModal({
     }
   };
 
+  const handleNotificationToggle = async (e) => {
+    const isEnabled = e.target.checked;
+    
+    if (isEnabled && 'Notification' in window) {
+      if (Notification.permission !== 'granted') {
+        const permission = await Notification.requestPermission();
+        if (permission === 'granted') {
+          onToggleNotification();
+        } else {
+          // 如果用户拒绝，我们可能需要提示用户
+          alert('请在浏览器设置中允许通知权限，以便接收提醒。');
+          // 此时不开启开关
+          return;
+        }
+      } else {
+        onToggleNotification();
+      }
+    } else {
+      onToggleNotification();
+    }
+  };
+
   return (
     <div className="settings-overlay">
       <div className="settings-modal" ref={modalRef}>
@@ -187,7 +209,7 @@ export default function SettingsModal({
                 <input
                   type="checkbox"
                   checked={settings.notificationEnabled}
-                  onChange={onToggleNotification}
+                  onChange={handleNotificationToggle}
                 />
                 <span className="toggle-slider"></span>
                 <span className="toggle-text">启用浏览器通知</span>
@@ -197,6 +219,35 @@ export default function SettingsModal({
             {settings.notificationEnabled && (
               <div className="notification-info">
                 <p>💡 浏览器通知需要在页面获得焦点时才能正常工作</p>
+                <button 
+                  className="test-btn"
+                  onClick={() => {
+                    if ('Notification' in window) {
+                      try {
+                        new Notification('测试通知', {
+                          body: '系统通知测试',
+                          requireInteraction: false
+                        });
+                        alert('已请求发送系统通知。如果未收到，请检查系统设置或勿扰模式。');
+                      } catch (e) {
+                        alert('发送通知失败: ' + e.message);
+                      }
+                    } else {
+                      alert('您的浏览器不支持系统通知');
+                    }
+                  }}
+                  style={{
+                    marginTop: '8px',
+                    padding: '4px 8px',
+                    fontSize: '0.85rem',
+                    backgroundColor: '#f0f0f0',
+                    border: '1px solid #ddd',
+                    borderRadius: '4px',
+                    cursor: 'pointer'
+                  }}
+                >
+                  测试通知权限
+                </button>
               </div>
             )}
           </div>
