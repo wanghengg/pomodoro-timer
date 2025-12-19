@@ -1,24 +1,77 @@
 // 导入React核心hook和样式文件
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import './App.css';
+
+// 导入自定义Hook和组件
+import { useTimerSettings } from './hooks/useTimerSettings';
+import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
+import SettingsModal from './components/SettingsModal';
+import './components/SettingsModal.css';
+
+// 导入音频管理器
+import audioManager from './utils/audioManager';
 
 // 定义App组件
 function App() {
   // 🐛 检测调试模式：通过URL参数debug=1启用
   const isDebugMode = new URLSearchParams(window.location.search).get('debug') === '1';
 
+  // 📋 使用设置Hook
+  const {
+    settings,
+    isSettingsOpen,
+    presetOptions,
+    updateWorkMinutes,
+    updateBreakMinutes,
+    applyPreset,
+    toggleSound,
+    toggleNotification,
+    updateSelectedSound,
+    resetToDefault,
+    openSettings,
+    closeSettings
+  } = useTimerSettings();
+
   // ⏱️ 状态定义
-  // timeLeft: 剩余时间（秒），默认25分钟
-  const [timeLeft, setTimeLeft] = useState(25 * 60); // 默认 25 分钟（单位：秒）
+  // timeLeft: 剩余时间（秒），从设置中获取
+  const [timeLeft, setTimeLeft] = useState(settings.workMinutes * 60);
   // isActive: 计时器是否正在运行
   const [isActive, setIsActive] = useState(false);
   // mode: 当前模式，'work'表示工作模式，'break'表示休息模式
   const [mode, setMode] = useState('work'); // 'work' | 'break'
   // speedMultiplier: 时间流速倍数，用于调试
   const [speedMultiplier, setSpeedMultiplier] = useState(1); // 时间流速倍数
+  // 用于跟踪应该设置的时间值
+  const nextTimeLeftRef = useRef(settings.workMinutes * 60);
 
   // ❗用 useRef 存 interval ID，避免闭包问题
   const intervalRef = useRef(null);
+  // 存储上一个模式，用于检测模式变化
+  // const previousModeRef = useRef(mode);
+
+  // 📢 浏览器通知功能
+  const showNotification = useCallback((title, body) => {
+    if ('Notification' in window) {
+      // 请求通知权限
+      if (Notification.permission === 'granted') {
+        new Notification(title, {
+          body: body,
+          icon: '/vite.svg',
+          badge: '/vite.svg'
+        });
+      } else if (Notification.permission !== 'denied') {
+        Notification.requestPermission().then(permission => {
+          if (permission === 'granted') {
+            new Notification(title, {
+              body: body,
+              icon: '/vite.svg',
+              badge: '/vite.svg'
+            });
+          }
+        });
+      }
+    }
+  }, []);
 
   // 🔁 倒计时核心逻辑
   useEffect(() => {
@@ -32,18 +85,34 @@ function App() {
           const newTime = prev - speedMultiplier;
           // 如果时间到了
           if (newTime <= 0) {
-            // 时间到！切换模式
+            // 时间到！切换模式并播放提示音
             if (mode === 'work') {
               // 工作模式结束，切换到休息模式
               setMode('break');
-              setTimeLeft(5 * 60); // 休息 5 分钟
+              nextTimeLeftRef.current = settings.breakMinutes * 60; // 使用设置的休息时间
+              
+              // 播放提示音和通知
+              if (settings.soundEnabled) {
+                audioManager.playWorkEnd();
+              }
+              if (settings.notificationEnabled) {
+                showNotification('工作时间结束', '该休息一下了！');
+              }
             } else {
               // 休息模式结束，切换到工作模式
               setMode('work');
-              setTimeLeft(25 * 60); // 回到工作 25 分钟
+              nextTimeLeftRef.current = settings.workMinutes * 60; // 使用设置的工作时间
+              
+              // 播放提示音和通知
+              if (settings.soundEnabled) {
+                audioManager.playBreakEnd();
+              }
+              if (settings.notificationEnabled) {
+                showNotification('休息结束', '继续专注工作吧！');
+              }
             }
             // 返回新的时间（取决于切换后的模式）
-            return mode === 'work' ? 5 * 60 : 25 * 60;
+            return nextTimeLeftRef.current;
           }
           // 返回新的剩余时间
           return newTime;
@@ -56,7 +125,21 @@ function App() {
 
     // 清理副作用：组件卸载或依赖项变化时清除定时器
     return () => clearInterval(intervalRef.current);
-  }, [isActive, mode, speedMultiplier]); // 依赖项：isActive, mode, speedMultiplier
+  }, [isActive, mode, speedMultiplier, settings.workMinutes, settings.breakMinutes, settings.soundEnabled, settings.notificationEnabled, showNotification]); // 依赖项：包括所有使用的状态
+
+  // 🔄 当设置变化时，更新当前时间
+  useEffect(() => {
+    nextTimeLeftRef.current = mode === 'work' ? settings.workMinutes * 60 : settings.breakMinutes * 60;
+    setTimeLeft(nextTimeLeftRef.current);
+  }, [settings.workMinutes, settings.breakMinutes, mode]);
+
+  // 🎵 初始化音频管理器
+  useEffect(() => {
+    // 请求音频权限（某些浏览器需要用户交互）
+    audioManager.requestAudioPermission();
+    // 预加载音频文件
+    audioManager.preloadAllSounds();
+  }, []);
 
   // 🎯 格式化时间显示：00:00
   const formatTime = (seconds) => {
@@ -70,21 +153,39 @@ function App() {
 
   // 🎮 按钮操作
   // 开始按钮点击处理函数
-  const handleStart = () => setIsActive(true);
+  const handleStart = useCallback(() => {
+    setIsActive(true);
+    // 播放点击音效
+    if (settings.soundEnabled) {
+      audioManager.playClick();
+    }
+  }, [settings.soundEnabled]);
+
   // 暂停按钮点击处理函数
-  const handlePause = () => setIsActive(false);
+  const handlePause = useCallback(() => {
+    setIsActive(false);
+    // 播放点击音效
+    if (settings.soundEnabled) {
+      audioManager.playClick();
+    }
+  }, [settings.soundEnabled]);
+
   // 重置按钮点击处理函数
-  const handleReset = () => {
+  const handleReset = useCallback(() => {
     // 停止计时器
     setIsActive(false);
     // 重置为工作模式
     setMode('work');
-    // 重置时间为25分钟
-    setTimeLeft(25 * 60);
-  };
+    // 重置时间为设置的工作时间
+    setTimeLeft(settings.workMinutes * 60);
+    // 播放点击音效
+    if (settings.soundEnabled) {
+      audioManager.playClick();
+    }
+  }, [settings.workMinutes, settings.soundEnabled]);
 
   // 🐛 调试：切换速度
-  const toggleSpeed = () => {
+  const toggleSpeed = useCallback(() => {
     if (speedMultiplier === 1) {
       setSpeedMultiplier(10); // 切换到10倍速
     } else if (speedMultiplier === 10) {
@@ -92,11 +193,24 @@ function App() {
     } else {
       setSpeedMultiplier(1); // 恢复正常速度
     }
-  };
+  }, [speedMultiplier]);
+
+  // ⌨️ 集成键盘快捷键
+  useKeyboardShortcuts({
+    onStart: handleStart,
+    onPause: handlePause,
+    onReset: handleReset,
+    onOpenSettings: openSettings,
+    onCloseSettings: closeSettings,
+    isSettingsOpen,
+    isDebugMode,
+    onToggleSpeed: toggleSpeed,
+    isActive
+  });
 
   // 📊 计算进度百分比（用于沙漏动画）
   // 根据当前模式获取总时间
-  const totalTime = mode === 'work' ? 25 * 60 : 5 * 60;
+  const totalTime = mode === 'work' ? settings.workMinutes * 60 : settings.breakMinutes * 60;
   // 计算进度百分比
   const progress = ((totalTime - timeLeft) / totalTime) * 100;
 
@@ -160,6 +274,12 @@ function App() {
           <span className="btn-text">重置</span>
         </button>
 
+        {/* 设置按钮 */}
+        <button onClick={openSettings} className="btn btn-settings">
+          <span className="btn-icon icon-settings"></span>
+          <span className="btn-text">设置</span>
+        </button>
+
         {/* 调试按钮：仅在 debug=1 时显示 */}
         {isDebugMode && (
           <button onClick={toggleSpeed} className="btn btn-debug">
@@ -169,6 +289,21 @@ function App() {
           </button>
         )}
       </div>
+
+      {/* 设置模态框 */}
+      <SettingsModal
+        isOpen={isSettingsOpen}
+        onClose={closeSettings}
+        settings={settings}
+        onUpdateWorkMinutes={updateWorkMinutes}
+        onUpdateBreakMinutes={updateBreakMinutes}
+        onApplyPreset={applyPreset}
+        onToggleSound={toggleSound}
+        onToggleNotification={toggleNotification}
+        onUpdateSelectedSound={updateSelectedSound}
+        onResetToDefault={resetToDefault}
+        presetOptions={presetOptions}
+      />
     </div >
   );
 }

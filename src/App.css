@@ -136,6 +136,16 @@
   transform: translateY(-2px);
 }
 
+/* 设置按钮 */
+.btn-settings {
+  background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+  color: white;
+}
+.btn-settings:hover {
+  box-shadow: 0 6px 20px rgba(79, 70, 229, 0.4);
+  transform: translateY(-2px);
+}
+
 /* 调试按钮 */
 .btn-debug {
   background: linear-gradient(135deg, #a78bfa 0%, #8b5cf6 100%);
@@ -171,6 +181,29 @@
 }
 .icon-pause::after {
   right: 4px;
+}
+
+/* 自定义图标 - 设置 */
+.icon-settings::before,
+.icon-settings::after {
+  content: '';
+  position: absolute;
+  border: 2px solid white;
+  border-radius: 50%;
+}
+.icon-settings::before {
+  width: 16px;
+  height: 16px;
+  border: 3px solid white;
+  border-radius: 50%;
+}
+.icon-settings::after {
+  width: 6px;
+  height: 6px;
+  background: white;
+  border: none;
+  top: 5px;
+  left: 5px;
 }
 
 /* 自定义图标 - 重置 */
