@@ -152,7 +152,7 @@ function App() {
 
     // 清理副作用：组件卸载或依赖项变化时清除定时器
     return () => clearInterval(intervalRef.current);
-  }, [isActive, mode, speedMultiplier, settings.workMinutes, settings.breakMinutes, settings.soundEnabled, settings.notificationEnabled, showNotification]); // 依赖项：包括所有使用的状态
+  }, [isActive, mode, speedMultiplier, settings.workMinutes, settings.breakMinutes, settings.soundEnabled, settings.notificationEnabled, settings.selectedSound, showNotification]); // 依赖项：包括所有使用的状态
 
   // 🔄 当设置变化时，更新当前时间
   useEffect(() => {
