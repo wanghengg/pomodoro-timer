@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 
 const STORAGE_KEY = 'pomodoro-timer-settings';
 const DEFAULT_SETTINGS = {
@@ -17,22 +17,26 @@ const PRESET_OPTIONS = [
   { name: '自定义', workMinutes: 0, breakMinutes: 0 }
 ];
 
+// 从 localStorage 加载设置的辅助函数
+const loadSettingsFromStorage = () => {
+  try {
+    const savedSettings = localStorage.getItem(STORAGE_KEY);
+    if (savedSettings) {
+      const parsed = JSON.parse(savedSettings);
+      return { ...DEFAULT_SETTINGS, ...parsed };
+    }
+  } catch (error) {
+    console.warn('Failed to load settings from localStorage:', error);
+  }
+  return DEFAULT_SETTINGS;
+};
+
 export function useTimerSettings() {
-  const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+  // 直接从localStorage初始化状态，避免在effect中同步调用setState
+  const [settings, setSettings] = useState(loadSettingsFromStorage);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
-  // 从 localStorage 加载设置
-  useEffect(() => {
-    try {
-      const savedSettings = localStorage.getItem(STORAGE_KEY);
-      if (savedSettings) {
-        const parsed = JSON.parse(savedSettings);
-        setSettings({ ...DEFAULT_SETTINGS, ...parsed });
-      }
-    } catch (error) {
-      console.warn('Failed to load settings from localStorage:', error);
-    }
-  }, []);
+  // 不再需要在effect中加载设置，因为已经在初始化时加载了
 
   // 保存设置到 localStorage
   const saveSettings = (newSettings) => {

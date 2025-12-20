@@ -34,13 +34,13 @@
 ### 安装依赖
 
 ```bash
-npm install
+pnpm install
 ```
 
 ### 启动开发服务器
 
 ```bash
-npm run dev
+pnpm dev
 ```
 
 在浏览器中打开 [http://localhost:5173](http://localhost:5173)
@@ -48,19 +48,19 @@ npm run dev
 ### 构建生产版本
 
 ```bash
-npm run build
+pnpm build
 ```
 
 ### 预览生产版本
 
 ```bash
-npm run preview
+pnpm preview
 ```
 
 ### 代码检查
 
 ```bash
-npm run lint
+pnpm lint
 ```
 
 ## 📋 使用说明
