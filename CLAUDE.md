@@ -10,16 +10,16 @@ This is a **React + Vite** Pomodoro timer application with a visual hourglass an
 
 ```bash
 # Start development server with hot reload
-npm run dev
+pnpm dev
 
 # Build for production
-npm run build
+pnpm build
 
 # Run linter (ESLint)
-npm run lint
+pnpm lint
 
 # Preview production build locally
-npm run preview
+pnpm preview
 ```
 
 ## Project Structure

@@ -158,7 +158,7 @@ const [speedMultiplier, setSpeedMultiplier] = useState(1); // 时间倍数
 
 #### 系统要求
 - Node.js >= 18.0.0
-- npm >= 8.0.0
+- pnpm >= 8.0.0
 
 #### 安装步骤
 ```bash
@@ -167,10 +167,10 @@ git clone <repository-url>
 cd pomodoro-timer
 
 # 安装依赖
-npm install
+pnpm install
 
 # 启动开发服务器
-npm run dev
+pnpm dev
 ```
 
 ### 🛠️ 开发工作流
@@ -178,19 +178,19 @@ npm run dev
 #### 代码规范
 ```bash
 # 代码检查
-npm run lint
+pnpm lint
 
 # 自动修复
-npm run lint -- --fix
+pnpm lint --fix
 ```
 
 #### 构建部署
 ```bash
 # 生产构建
-npm run build
+pnpm build
 
 # 预览构建结果
-npm run preview
+pnpm preview
 ```
 
 ### 📝 开发规范
@@ -235,7 +235,7 @@ npm run build
 #### Vercel 部署
 ```bash
 # 安装 Vercel CLI
-npm i -g vercel
+pnpm i -g vercel
 
 # 部署
 vercel --prod
@@ -252,9 +252,9 @@ vercel --prod
 FROM node:18-alpine as builder
 WORKDIR /app
 COPY package*.json ./
-RUN npm ci
+RUN pnpm ci
 COPY . .
-RUN npm run build
+RUN pnpm build
 
 FROM nginx:alpine
 COPY --from=builder /app/dist /usr/share/nginx/html

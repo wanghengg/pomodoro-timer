@@ -11,6 +11,61 @@ export function useKeyboardShortcuts({
   onToggleSpeed,
   isActive
 }) {
+  // 显示帮助信息
+  const showHelp = useCallback(() => {
+    const helpText = `
+🍅 番茄时钟快捷键帮助：
+
+基础操作：
+  空格键    - 开始/暂停计时
+  R键       - 重置计时器
+  S键       - 打开/关闭设置
+  ESC键     - 关闭设置面板
+  H/?键     - 显示此帮助信息
+
+${isDebugMode ? `
+调试模式：
+  F键       - 切换时间流速 (1x → 10x → 60x)
+  1-9键     - 快速设置工作时间 (5-45分钟)
+  Ctrl+Shift+D - 切换调试模式
+` : ''}
+    `;
+
+    console.log(helpText);
+
+    // 可以考虑显示一个临时的提示框
+    const helpElement = document.createElement('div');
+    helpElement.style.cssText = `
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: rgba(0, 0, 0, 0.8);
+      color: white;
+      padding: 20px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 14px;
+      max-width: 400px;
+      z-index: 10000;
+      white-space: pre-line;
+      animation: fadeIn 0.3s ease;
+    `;
+    helpElement.textContent = helpText;
+    document.body.appendChild(helpElement);
+
+    // 3秒后自动移除
+    setTimeout(() => {
+      if (helpElement.parentNode) {
+        helpElement.style.animation = 'fadeOut 0.3s ease';
+        setTimeout(() => {
+          if (helpElement.parentNode) {
+            document.body.removeChild(helpElement);
+          }
+        }, 300);
+      }
+    }, 3000);
+  }, [isDebugMode]);
+
   // 处理键盘事件
   const handleKeyDown = useCallback((event) => {
     // 如果焦点在输入框中，不处理快捷键
@@ -139,68 +194,14 @@ export function useKeyboardShortcuts({
     isSettingsOpen,
     isDebugMode,
     onToggleSpeed,
-    isActive
+    isActive,
+    showHelp
   ]);
-
-  // 显示帮助信息
-  const showHelp = useCallback(() => {
-    const helpText = `
-🍅 番茄时钟快捷键帮助：
-
-基础操作：
-  空格键    - 开始/暂停计时
-  R键       - 重置计时器
-  S键       - 打开/关闭设置
-  ESC键     - 关闭设置面板
-  H/?键     - 显示此帮助信息
-
-${isDebugMode ? `
-调试模式：
-  F键       - 切换时间流速 (1x → 10x → 60x)
-  1-9键     - 快速设置工作时间 (5-45分钟)
-  Ctrl+Shift+D - 切换调试模式
-` : ''}
-    `;
-    
-    console.log(helpText);
-    
-    // 可以考虑显示一个临时的提示框
-    const helpElement = document.createElement('div');
-    helpElement.style.cssText = `
-      position: fixed;
-      top: 20px;
-      right: 20px;
-      background: rgba(0, 0, 0, 0.8);
-      color: white;
-      padding: 20px;
-      border-radius: 8px;
-      font-family: monospace;
-      font-size: 14px;
-      max-width: 400px;
-      z-index: 10000;
-      white-space: pre-line;
-      animation: fadeIn 0.3s ease;
-    `;
-    helpElement.textContent = helpText;
-    document.body.appendChild(helpElement);
-
-    // 3秒后自动移除
-    setTimeout(() => {
-      if (helpElement.parentNode) {
-        helpElement.style.animation = 'fadeOut 0.3s ease';
-        setTimeout(() => {
-          if (helpElement.parentNode) {
-            document.body.removeChild(helpElement);
-          }
-        }, 300);
-      }
-    }, 3000);
-  }, [isDebugMode]);
 
   // 添加键盘事件监听
   useEffect(() => {
     document.addEventListener('keydown', handleKeyDown);
-    
+
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
     };
@@ -225,6 +226,6 @@ export const SHORTCUTS = {
 
 // 检查是否支持键盘快捷键
 export function isKeyboardShortcutsSupported() {
-  return typeof document !== 'undefined' && 
-         typeof document.addEventListener === 'function';
+  return typeof document !== 'undefined' &&
+    typeof document.addEventListener === 'function';
 }
